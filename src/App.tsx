@@ -62,25 +62,6 @@ export default function App() {
     saveTheme(theme);
   }, [theme]);
 
-  // Synchronize font size preference
-  useEffect(() => {
-    saveFontSize(fontSize);
-  }, [fontSize]);
-
-  // Handle scroll progress and scroll-to-top visibility
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-      setScrollProgress(progress);
-      setShowScrollTop(scrollTop > 350);
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   // Find current chapter metadata
   const currentChapter = useMemo(() => {
     return chapters.find((c) => c.number === currentChapterNumber);
@@ -94,6 +75,58 @@ export default function App() {
   const nextChapter = useMemo(() => {
     return chapters.find((c) => c.number === currentChapterNumber + 1);
   }, [chapters, currentChapterNumber]);
+
+  // Synchronize font size preference
+  useEffect(() => {
+    saveFontSize(fontSize);
+  }, [fontSize]);
+
+  // Dynamic Bilingual Document Title & Meta Description SEO
+  useEffect(() => {
+    const chapterTitle = currentChapter
+      ? currentChapter.title
+      : currentLang === 'id'
+      ? `Bab ${currentChapterNumber}`
+      : `Chapter ${currentChapterNumber}`;
+
+    let pageTitle = '';
+    let pageDesc = '';
+
+    if (currentLang === 'id') {
+      pageTitle = `${chapterTitle} — Bhagawad Gita Online | PujaShanti`;
+      pageDesc = `Baca ${chapterTitle} lengkap beserta sloka, transliterasi, dan terjemahan Bahasa Indonesia di pustaka suci digital PujaShanti Semara Media.`;
+    } else {
+      pageTitle = `${chapterTitle} — Bhagavad Gita Online | PujaShanti`;
+      pageDesc = `Read ${chapterTitle} complete with Sanskrit verses, transliteration, and English translation on PujaShanti Semara Media digital scripture.`;
+    }
+
+    document.title = pageTitle;
+
+    const metaDescTag = document.querySelector('meta[name="description"]');
+    if (metaDescTag) {
+      metaDescTag.setAttribute('content', pageDesc);
+    }
+
+    const ogTitleTag = document.querySelector('meta[property="og:title"]');
+    if (ogTitleTag) {
+      ogTitleTag.setAttribute('content', pageTitle);
+    }
+
+    const ogDescTag = document.querySelector('meta[property="og:description"]');
+    if (ogDescTag) {
+      ogDescTag.setAttribute('content', pageDesc);
+    }
+
+    const twitterTitleTag = document.querySelector('meta[name="twitter:title"]');
+    if (twitterTitleTag) {
+      twitterTitleTag.setAttribute('content', pageTitle);
+    }
+
+    const twitterDescTag = document.querySelector('meta[name="twitter:description"]');
+    if (twitterDescTag) {
+      twitterDescTag.setAttribute('content', pageDesc);
+    }
+  }, [currentChapter, currentChapterNumber, currentLang]);
 
   // Primary loader: loads chapter list and active chapter content
   const loadChapterData = useCallback(

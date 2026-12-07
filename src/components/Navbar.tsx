@@ -71,7 +71,7 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
         
         {/* Brand & Chapter Trigger */}
-        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+        <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
           <button
             onClick={onOpenDrawer}
             className="flex items-center gap-2.5 p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-amber-300 hover:text-amber-200 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 shrink-0"
@@ -84,15 +84,24 @@ export const Navbar: React.FC<NavbarProps> = ({
             </span>
           </button>
 
-          <div className="flex flex-col min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="text-amber-300 font-display font-bold text-base sm:text-lg tracking-tight truncate">
-                {currentLang === 'id' ? 'Bhagawad Gita Online' : 'Bhagavad Gita Online'}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src="https://pujashanti.semaramedia.web.id/wp-content/uploads/2026/11/svg-logo-pujashanti-500x500-1.svg"
+              alt="Logo PujaShanti Semara Media"
+              width="38"
+              height="38"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-amber-300/40 bg-emerald-900/60 object-cover shrink-0 shadow-sm"
+            />
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-amber-300 font-display font-bold text-base sm:text-lg tracking-tight truncate">
+                  {currentLang === 'id' ? 'Bhagawad Gita Online' : 'Bhagavad Gita Online'}
+                </span>
+              </div>
+              <span className="text-[10px] sm:text-xs text-emerald-100 tracking-wider uppercase font-medium truncate">
+                PujaShanti Semara Media
               </span>
             </div>
-            <span className="text-[10px] sm:text-xs text-emerald-100 tracking-wider uppercase font-medium truncate">
-              Pujashanti Digital Scripture
-            </span>
           </div>
         </div>
 
