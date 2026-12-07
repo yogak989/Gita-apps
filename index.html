@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bhagawad Gita Online - Pujashanti Digital Scripture</title>
+    <meta name="description" content="Aplikasi pembaca kitab suci Bhagawad Gita online bilingual (Bahasa Indonesia &amp; English) lengkap 18 bab dengan teks sloka dan terjemahan." />
+    
+    <!-- Cloudflare Worker API Preconnect & DNS Prefetch -->
+    <link rel="preconnect" href="https://gita-semara-worker.mediasemara.workers.dev" crossorigin="anonymous" />
+    <link rel="dns-prefetch" href="https://gita-semara-worker.mediasemara.workers.dev" />
+
+    <!-- Google Fonts: Manrope (Body & UI) & Cinzel (Sacred Headings) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- OpenGraph Metadata -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Bhagawad Gita Online - Pujashanti Digital Scripture" />
+    <meta property="og:description" content="Aplikasi pembaca kitab suci Bhagawad Gita online bilingual (Bahasa Indonesia &amp; English) lengkap 18 bab dengan teks sloka dan terjemahan." />
+    <meta property="og:site_name" content="Bhagawad Gita Pujashanti" />
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Bhagawad Gita Online - Pujashanti Digital Scripture" />
+    <meta name="twitter:description" content="Aplikasi pembaca kitab suci Bhagawad Gita online bilingual (Bahasa Indonesia &amp; English) lengkap 18 bab dengan teks sloka dan terjemahan." />
+
+    <!-- Schema.org JSON-LD -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Bhagawad Gita Online",
+      "alternateName": "Bhagavad Gita Bilingual Reader",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "All",
+      "description": "Aplikasi pembaca kitab suci Bhagawad Gita online bilingual (Bahasa Indonesia & English) lengkap 18 bab.",
+      "inLanguage": ["id", "en"]
+    }
+    </script>
+  </head>
+  <body class="bg-slate-950 text-slate-100 antialiased selection:bg-amber-400 selection:text-slate-950 font-sans">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+

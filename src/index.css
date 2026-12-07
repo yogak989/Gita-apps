@@ -1,0 +1,389 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Cinzel', Georgia, serif;
+    --bg-main: #fcfaf6;
+    --bg-card: #f5eedf;
+    --text-primary: #1c2638;
+    --text-muted: #57657d;
+    --border-subtle: #e6ddce;
+  }
+
+  html.dark {
+    --bg-main: #071324;
+    --bg-card: #0c203b;
+    --text-primary: #f1f5f9;
+    --text-muted: #94a3b8;
+    --border-subtle: #1e3352;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+}
+
+/* Sacred Display Font */
+.font-display {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.5);
+}
+
+/* =========================================================
+   GITA ARTICLE CONTENT STYLING (dangerouslySetInnerHTML)
+   ========================================================= */
+.gita-prose {
+  line-height: 1.85;
+}
+
+/* Font Size Scales for Comfortable Reading */
+.font-size-sm .gita-prose {
+  font-size: 0.9375rem; /* 15px */
+  line-height: 1.75;
+}
+.font-size-base .gita-prose {
+  font-size: 1.0625rem; /* 17px */
+  line-height: 1.85;
+}
+.font-size-lg .gita-prose {
+  font-size: 1.25rem; /* 20px */
+  line-height: 1.9;
+}
+.font-size-xl .gita-prose {
+  font-size: 1.4375rem; /* 23px */
+  line-height: 2;
+}
+
+/* Headings within Content */
+.gita-prose h2,
+.gita-prose .wp-block-heading {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 2.5rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.6rem;
+  scroll-margin-top: 6rem;
+  letter-spacing: -0.01em;
+  color: #0c2444;
+}
+
+.dark .gita-prose h2,
+.dark .gita-prose .wp-block-heading {
+  color: #fbbf24;
+  border-bottom-color: rgba(251, 191, 36, 0.15);
+}
+
+.gita-prose h3 {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+  scroll-margin-top: 6rem;
+  color: #1e3a8a;
+}
+
+.dark .gita-prose h3 {
+  color: #fde047;
+}
+
+/* Paragraphs */
+.gita-prose p,
+.gita-prose .wp-block-paragraph {
+  margin-top: 1rem;
+  margin-bottom: 1.25rem;
+  text-wrap: pretty;
+}
+
+/* Sanskrit Slokas (often formatted in <em> with line breaks) */
+.gita-prose p > em {
+  display: block;
+  font-style: italic;
+  font-family: 'Manrope', Georgia, serif;
+  letter-spacing: 0.02em;
+  color: #334155;
+  background: rgba(245, 158, 11, 0.06);
+  padding: 0.875rem 1.25rem;
+  border-radius: 0.625rem;
+  border-left: 3px solid #f59e0b;
+  margin-bottom: 0.75rem;
+}
+
+.dark .gita-prose p > em {
+  color: #cbd5e1;
+  background: rgba(245, 158, 11, 0.08);
+  border-left-color: #facc15;
+}
+
+/* Translations & Explanations (often in <strong>) */
+.gita-prose p > strong {
+  display: inline-block;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.dark .gita-prose p > strong {
+  color: #f8fafc;
+}
+
+/* Verse Number Badges / Indicators */
+.gita-prose p > strong:only-child {
+  display: inline-flex;
+  align-items: center;
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #b45309;
+  background: rgba(245, 158, 11, 0.12);
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.375rem;
+  margin-top: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.dark .gita-prose p > strong:only-child {
+  color: #fde047;
+  background: rgba(245, 158, 11, 0.18);
+}
+
+/* Introductory Summary Box */
+.gita-prose .bg-slate-800\/60 {
+  background: rgba(12, 36, 68, 0.06) !important;
+  border-left: 4px solid #f59e0b !important;
+  border-radius: 0.75rem;
+  padding: 1.25rem 1.5rem !important;
+  margin-bottom: 2rem !important;
+  color: #1e293b;
+}
+
+.dark .gita-prose .bg-slate-800\/60 {
+  background: rgba(15, 33, 61, 0.85) !important;
+  border-left: 4px solid #facc15 !important;
+  color: #e2e8f0;
+}
+
+/* Horizontal Dividers */
+.gita-prose hr,
+.gita-prose .wp-block-separator {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(245, 158, 11, 0.35), transparent);
+  margin: 2rem 0;
+}
+
+.dark .gita-prose hr,
+.dark .gita-prose .wp-block-separator {
+  background: linear-gradient(to right, transparent, rgba(250, 204, 21, 0.3), transparent);
+}
+
+/* Images & Figures */
+.gita-prose figure,
+.gita-prose .wp-block-image {
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+.gita-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.dark .gita-prose img {
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* =========================================================
+   TABLE OF CONTENTS (TOC) STYLING (Google PageSpeed >48px Target)
+   ========================================================= */
+.gita-prose .wp-block-rank-math-toc-block,
+#rank-math-toc {
+  background: #f8f4ec;
+  border: 1px solid #e5dac6;
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin: 2rem 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
+}
+
+.dark .gita-prose .wp-block-rank-math-toc-block,
+.dark #rank-math-toc {
+  background: #0d1e35;
+  border: 1px solid #1e3352;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+}
+
+.gita-prose .wp-block-rank-math-toc-block h2,
+#rank-math-toc h2 {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-top: 0 !important;
+  margin-bottom: 1rem !important;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+  color: #0c2444;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dark .gita-prose .wp-block-rank-math-toc-block h2,
+.dark #rank-math-toc h2 {
+  color: #fbbf24;
+  border-bottom-color: rgba(251, 191, 36, 0.2);
+}
+
+.gita-prose .wp-block-rank-math-toc-block nav ul,
+#rank-math-toc nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.gita-prose .wp-block-rank-math-toc-block nav li,
+#rank-math-toc nav li {
+  margin: 0;
+  padding: 0;
+}
+
+/* Mobile Tap Target requirement: min 48px height, padding-y: 10px */
+.gita-prose .wp-block-rank-math-toc-block nav li a,
+#rank-math-toc nav li a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 0.5rem;
+  color: #1e3a8a;
+  font-weight: 500;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+}
+
+.gita-prose .wp-block-rank-math-toc-block nav li a:hover,
+#rank-math-toc nav li a:hover {
+  background: #ffffff;
+  color: #059669;
+  border-color: #059669;
+  transform: translateX(4px);
+}
+
+.dark .gita-prose .wp-block-rank-math-toc-block nav li a,
+.dark #rank-math-toc nav li a {
+  background: rgba(12, 32, 59, 0.6);
+  border-color: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+}
+
+.dark .gita-prose .wp-block-rank-math-toc-block nav li a:hover,
+.dark #rank-math-toc nav li a:hover {
+  background: rgba(5, 150, 105, 0.15);
+  color: #34d399;
+  border-color: #059669;
+  transform: translateX(4px);
+}
+
+/* CTA Box at Bottom */
+.gita-prose .ps-gita-cta-box {
+  background: #fbf8f1 !important;
+  border: 1px solid #ebdcc5 !important;
+  border-radius: 1rem !important;
+  padding: 28px 24px !important;
+  margin: 3rem 0 1.5rem !important;
+  text-align: center;
+}
+
+.dark .gita-prose .ps-gita-cta-box {
+  background: #09172c !important;
+  border: 1px solid #1c3150 !important;
+}
+
+.gita-prose .ps-gita-cta-kicker {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f59e0b;
+  margin-bottom: 0.5rem;
+}
+
+.gita-prose .ps-gita-cta-title {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0c2444;
+  margin-bottom: 0.75rem;
+}
+
+.dark .gita-prose .ps-gita-cta-title {
+  color: #f1f5f9;
+}
+
+.gita-prose .ps-gita-cta-desc {
+  font-size: 0.9375rem;
+  color: #475569;
+  max-width: 520px;
+  margin: 0 auto 1.5rem !important;
+}
+
+.dark .gita-prose .ps-gita-cta-desc {
+  color: #94a3b8;
+}
+
+.gita-prose .ps-gita-cta-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gita-prose .ps-gita-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 22px;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}

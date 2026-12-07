@@ -1,0 +1,6 @@
+{
+  "name": "Bhagawad Gita Online - Pujashanti Digital Scripture",
+  "description": "Aplikasi pembaca kitab suci Bhagawad Gita online bilingual (Bahasa Indonesia & English) lengkap 18 bab dengan teks sloka dan terjemahan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
