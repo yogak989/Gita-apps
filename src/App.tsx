@@ -10,6 +10,7 @@ import { ChapterContent } from './components/ChapterContent';
 import { BottomBar } from './components/BottomBar';
 import { SkeletonLoader } from './components/SkeletonLoader';
 import { ChapterOverviewModal } from './components/ChapterOverviewModal';
+import { InstallPrompt } from './components/InstallPrompt';
 import {
   Language,
   ThemeMode,
@@ -332,6 +333,9 @@ export default function App() {
           currentLang={currentLang}
         />
       )}
+
+      {/* 6. PWA Mobile Install Prompt Banner */}
+      <InstallPrompt currentLang={currentLang} />
     </div>
   );
 }

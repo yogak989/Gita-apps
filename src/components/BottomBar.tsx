@@ -35,11 +35,11 @@ export const BottomBar: React.FC<BottomBarProps> = ({
 }) => {
   return (
     <>
-      {/* Floating Scroll-to-Top Button */}
+      {/* Floating Tap to Top Button */}
       {showScrollTop && (
         <button
           onClick={onScrollToTop}
-          className="fixed bottom-20 right-4 sm:right-8 z-30 p-3 rounded-full bg-[#059669] hover:bg-[#047857] text-white shadow-xl hover:shadow-emerald-600/30 transition-all transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-emerald-400 active:scale-95 animate-in fade-in zoom-in-75 duration-200"
+          className="fixed bottom-20 right-4 sm:right-8 z-30 p-3 rounded-full bg-[#059669] hover:bg-[#047857] text-white shadow-xl hover:shadow-emerald-600/30 transition-all transform hover:-translate-y-1 focus:outline-none focus:ring-2 focus:ring-emerald-400 active:scale-95 animate-in fade-in zoom-in-75 duration-200 flex items-center justify-center"
           title={currentLang === 'id' ? 'Kembali ke Atas' : 'Scroll to Top'}
           aria-label="Scroll to top"
         >
