@@ -129,6 +129,20 @@ export default function App() {
     }
   }, [currentChapter, currentChapterNumber, currentLang]);
 
+  // Handle scroll progress and scroll-to-top visibility
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      setScrollProgress(progress);
+      setShowScrollTop(scrollTop > 300);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   // Primary loader: loads chapter list and active chapter content
   const loadChapterData = useCallback(
     async (lang: Language, chapterNum: number) => {
