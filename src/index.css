@@ -57,7 +57,7 @@
    GITA ARTICLE CONTENT STYLING (dangerouslySetInnerHTML)
    ========================================================= */
 .gita-prose {
-  line-height: 1.85;
+  line-height: 1.8;
 }
 
 /* Font Size Scales for Comfortable Reading */
@@ -67,15 +67,15 @@
 }
 .font-size-base .gita-prose {
   font-size: 1.0625rem; /* 17px */
-  line-height: 1.85;
+  line-height: 1.8;
 }
 .font-size-lg .gita-prose {
   font-size: 1.25rem; /* 20px */
-  line-height: 1.9;
+  line-height: 1.85;
 }
 .font-size-xl .gita-prose {
   font-size: 1.4375rem; /* 23px */
-  line-height: 2;
+  line-height: 1.9;
 }
 
 /* Headings within Content */
@@ -113,70 +113,24 @@
   color: #10b981;
 }
 
-/* Paragraphs */
+/* Standardized Clean Paragraphs */
 .gita-prose p,
 .gita-prose .wp-block-paragraph {
   margin-top: 1rem;
   margin-bottom: 1.25rem;
   text-wrap: pretty;
-  color: #1e293b;
+  color: inherit;
 }
 
-.dark .gita-prose p,
-.dark .gita-prose .wp-block-paragraph {
-  color: #f1f5f9;
-}
-
-/* Sanskrit Slokas (often formatted in <em> with line breaks) */
-.gita-prose p > em {
-  display: block;
-  font-style: italic;
-  font-family: 'Manrope', Georgia, serif;
-  letter-spacing: 0.02em;
-  color: #064e3b;
-  background: #f0fdf4;
-  padding: 0.875rem 1.25rem;
-  border-radius: 0.625rem;
-  border-left: 4px solid #059669;
-  margin-bottom: 0.75rem;
-}
-
-.dark .gita-prose p > em {
-  color: #ecfdf5;
-  background: rgba(6, 78, 59, 0.35);
-  border-left-color: #10b981;
-}
-
-/* Translations & Explanations (often in <strong>) */
-.gita-prose p > strong {
-  display: inline-block;
-  font-weight: 600;
-  color: #0f172a;
-}
-
-.dark .gita-prose p > strong {
-  color: #f8fafc;
-}
-
-/* Verse Number Badges / Indicators */
-.gita-prose p > strong:only-child {
-  display: inline-flex;
-  align-items: center;
-  font-family: 'Manrope', sans-serif;
-  font-size: 0.875rem;
+/* Standard Semantic HTML Tags: <strong> and <em> */
+.gita-prose strong {
   font-weight: 700;
-  letter-spacing: 0.05em;
-  color: #047857;
-  background: #d1fae5;
-  padding: 0.25rem 0.75rem;
-  border-radius: 0.375rem;
-  margin-top: 1rem;
-  margin-bottom: 0.25rem;
+  color: inherit;
 }
 
-.dark .gita-prose p > strong:only-child {
-  color: #34d399;
-  background: rgba(6, 78, 59, 0.6);
+.gita-prose em {
+  font-style: italic;
+  color: inherit;
 }
 
 /* Introductory Summary Box */
