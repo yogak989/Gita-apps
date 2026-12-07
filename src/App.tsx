@@ -30,7 +30,7 @@ import {
   getBookmarks,
   toggleBookmarkStorage,
 } from './services/gitaApi';
-import { AlertTriangle, RefreshCw, BookOpen } from 'lucide-react';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 
 export default function App() {
   // 1. User preferences state (persisted in localStorage)
@@ -167,9 +167,9 @@ export default function App() {
     loadChapterData(currentLang, chapter.number);
   };
 
-  // Toggle theme handler (Dark Navy / Light Warm Sepia)
+  // Toggle theme handler (Light / Dark)
   const handleToggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'sepia' : 'dark'));
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   // Toggle bookmark handler
@@ -209,7 +209,7 @@ export default function App() {
   return (
     <div
       className={`min-h-screen flex flex-col font-size-${fontSize} transition-colors duration-200 ${
-        theme === 'dark' ? 'dark bg-[#071324] text-slate-100' : 'bg-[#fcfaf6] text-slate-900'
+        theme === 'dark' ? 'dark bg-[#090d16] text-slate-100' : 'bg-[#f8fafc] text-slate-900'
       }`}
     >
       {/* 1. Sticky Top Navbar */}
@@ -234,19 +234,19 @@ export default function App() {
           <SkeletonLoader />
         ) : error ? (
           /* Error State */
-          <div className="max-w-md mx-auto my-20 p-6 rounded-2xl bg-red-950/20 border border-red-500/30 text-center">
-            <div className="w-12 h-12 rounded-full bg-red-500/10 text-red-400 mx-auto flex items-center justify-center mb-3">
+          <div className="max-w-md mx-auto my-20 p-6 rounded-2xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-500/30 text-center shadow-sm">
+            <div className="w-12 h-12 rounded-full bg-red-100 dark:bg-red-500/10 text-red-600 dark:text-red-400 mx-auto flex items-center justify-center mb-3">
               <AlertTriangle className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-slate-100 mb-1">
+            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100 mb-1">
               {currentLang === 'id' ? 'Gagal Memuat Konten Bab' : 'Failed to Load Chapter'}
             </h3>
-            <p className="text-xs sm:text-sm text-slate-400 mb-5 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-5 leading-relaxed">
               {error}
             </p>
             <button
               onClick={() => loadChapterData(currentLang, currentChapterNumber)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs uppercase tracking-wider transition-colors shadow-lg"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-md"
             >
               <RefreshCw className="w-4 h-4" />
               <span>{currentLang === 'id' ? 'Coba Lagi' : 'Retry'}</span>

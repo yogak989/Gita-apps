@@ -4,7 +4,7 @@
  */
 
 export type Language = 'id' | 'en';
-export type ThemeMode = 'dark' | 'sepia';
+export type ThemeMode = 'dark' | 'light';
 export type FontSize = 'sm' | 'base' | 'lg' | 'xl';
 
 export interface ChapterItem {
@@ -265,11 +265,11 @@ export function saveLastChapter(chapterNumber: number): void {
 export function getSavedTheme(): ThemeMode {
   try {
     const saved = localStorage.getItem(STORAGE_THEME);
-    if (saved === 'dark' || saved === 'sepia') return saved;
+    if (saved === 'dark' || saved === 'light') return saved as ThemeMode;
   } catch {
     // ignore
   }
-  return 'dark'; // default sacred deep navy
+  return 'light'; // default Pujashanti Emerald Light Mode
 }
 
 export function saveTheme(theme: ThemeMode): void {
