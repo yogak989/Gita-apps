@@ -58,6 +58,21 @@
    ========================================================= */
 .gita-prose {
   line-height: 1.8;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.gita-prose * {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.gita-prose table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
 }
 
 /* Font Size Scales for Comfortable Reading */
