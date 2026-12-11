@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>https://gita.semaramedia.web.id/</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="id" href="https://gita.semaramedia.web.id/?lang=id&amp;slug=bhagawad-gita-bab-1" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://gita.semaramedia.web.id/?lang=en&amp;slug=bhagavad-gita-chapter-1" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gita.semaramedia.web.id/" />
+    <image:image>
+      <image:loc>https://gita.semaramedia.web.id/assets/aistudio/1796968048135_6101125a.jpg</image:loc>
+      <image:title>Bhagawad Gita Online Indonesia - English | PujaShanti Semara Media</image:title>
+    </image:image>
+  </url>
+</urlset>

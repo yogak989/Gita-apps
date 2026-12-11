@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gita.semaramedia.web.id/sitemap_index.xml
+Sitemap: https://gita.semaramedia.web.id/sitemap.xml

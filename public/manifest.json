@@ -1,17 +1,37 @@
 {
+  "id": "/",
   "name": "Bhagawad Gita Online — PujaShanti",
-  "short_name": "Bhagawad Gita",
+  "short_name": "Gita Online",
   "description": "Kitab Suci Bhagawad Gita Online Bilingual (Bahasa Indonesia & English) lengkap 18 Bab.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#090d16",
+  "background_color": "#0b2443",
   "theme_color": "#059669",
   "icons": [
     {
-      "src": "https://pujashanti.semaramedia.web.id/wp-content/uploads/2026/11/svg-logo-pujashanti-500x500-1.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/assets/aistudio/1796968048135_6101125a.jpg",
+      "sizes": "2048x2048",
+      "type": "image/jpeg",
+      "purpose": "any"
     }
   ]
 }

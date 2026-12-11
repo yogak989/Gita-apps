@@ -33,10 +33,44 @@ import {
 } from './services/gitaApi';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 
+function getInitialRouteParams(): { lang: Language; chapterNum: number } {
+  if (typeof window === 'undefined') {
+    return { lang: getSavedLanguage(), chapterNum: getSavedLastChapter() };
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const urlLang = params.get('lang');
+  const lang: Language =
+    urlLang === 'en' || urlLang === 'id' ? urlLang : getSavedLanguage();
+
+  const urlSlug = params.get('slug');
+  const urlBab = params.get('bab') || params.get('chapter');
+
+  let chapterNum = getSavedLastChapter();
+  if (urlBab) {
+    const parsed = parseInt(urlBab, 10);
+    if (parsed >= 1 && parsed <= 18) {
+      chapterNum = parsed;
+    }
+  } else if (urlSlug) {
+    const match = /-(\d+)$/.exec(urlSlug.trim());
+    if (match) {
+      const parsed = parseInt(match[1], 10);
+      if (parsed >= 1 && parsed <= 18) {
+        chapterNum = parsed;
+      }
+    }
+  }
+
+  return { lang, chapterNum };
+}
+
 export default function App() {
-  // 1. User preferences state (persisted in localStorage)
-  const [currentLang, setCurrentLang] = useState<Language>(getSavedLanguage);
-  const [currentChapterNumber, setCurrentChapterNumber] = useState<number>(getSavedLastChapter);
+  const initialRoute = useMemo(() => getInitialRouteParams(), []);
+
+  // 1. User preferences state (persisted in localStorage & URL params)
+  const [currentLang, setCurrentLang] = useState<Language>(initialRoute.lang);
+  const [currentChapterNumber, setCurrentChapterNumber] = useState<number>(initialRoute.chapterNum);
   const [theme, setTheme] = useState<ThemeMode>(getSavedTheme);
   const [fontSize, setFontSize] = useState<FontSize>(getSavedFontSize);
   const [bookmarks, setBookmarks] = useState<number[]>(getBookmarks);
@@ -82,8 +116,10 @@ export default function App() {
     saveFontSize(fontSize);
   }, [fontSize]);
 
-  // Dynamic Bilingual Document Title & Meta Description SEO
+  // Dynamic Bilingual Document Title, Canonical, & Meta Description SEO
   useEffect(() => {
+    document.documentElement.lang = currentLang;
+
     const chapterTitle = currentChapter
       ? currentChapter.title
       : currentLang === 'id'
@@ -103,9 +139,24 @@ export default function App() {
 
     document.title = pageTitle;
 
+    const canonicalUrl = currentChapter
+      ? `${window.location.origin}/?lang=${currentLang}&slug=${encodeURIComponent(currentChapter.slug)}`
+      : `${window.location.origin}${window.location.pathname}`;
+    const previewImageUrl = `${window.location.origin}/assets/aistudio/1796968048135_6101125a.jpg`;
+
+    const canonicalTag = document.querySelector('link[rel="canonical"]');
+    if (canonicalTag) {
+      canonicalTag.setAttribute('href', canonicalUrl);
+    }
+
     const metaDescTag = document.querySelector('meta[name="description"]');
     if (metaDescTag) {
       metaDescTag.setAttribute('content', pageDesc);
+    }
+
+    const ogUrlTag = document.querySelector('meta[property="og:url"]');
+    if (ogUrlTag) {
+      ogUrlTag.setAttribute('content', canonicalUrl);
     }
 
     const ogTitleTag = document.querySelector('meta[property="og:title"]');
@@ -118,6 +169,11 @@ export default function App() {
       ogDescTag.setAttribute('content', pageDesc);
     }
 
+    const ogImageTag = document.querySelector('meta[property="og:image"]');
+    if (ogImageTag) {
+      ogImageTag.setAttribute('content', previewImageUrl);
+    }
+
     const twitterTitleTag = document.querySelector('meta[name="twitter:title"]');
     if (twitterTitleTag) {
       twitterTitleTag.setAttribute('content', pageTitle);
@@ -126,6 +182,11 @@ export default function App() {
     const twitterDescTag = document.querySelector('meta[name="twitter:description"]');
     if (twitterDescTag) {
       twitterDescTag.setAttribute('content', pageDesc);
+    }
+
+    const twitterImageTag = document.querySelector('meta[name="twitter:image"]');
+    if (twitterImageTag) {
+      twitterImageTag.setAttribute('content', previewImageUrl);
     }
   }, [currentChapter, currentChapterNumber, currentLang]);
 
@@ -167,6 +228,11 @@ export default function App() {
         const validChapterNum = target.number;
         setCurrentChapterNumber(validChapterNum);
         saveLastChapter(validChapterNum);
+        saveLanguage(lang);
+
+        // Sync URL for shareability & search indexability
+        const nextUrl = `?lang=${lang}&slug=${encodeURIComponent(target.slug)}${window.location.hash || ''}`;
+        window.history.replaceState(null, '', nextUrl);
 
         // 3. Fetch chapter detail content
         const detail = await fetchChapterDetail(target.slug, lang, validChapterNum);
