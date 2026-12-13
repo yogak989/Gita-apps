@@ -11,6 +11,7 @@ import {
   Bookmark,
   CheckCircle2,
   Sparkles,
+  Settings,
 } from 'lucide-react';
 import { ChapterItem, Language } from '../services/gitaApi';
 
@@ -23,6 +24,7 @@ interface ChapterDrawerProps {
   currentLang: Language;
   bookmarks: number[];
   onToggleBookmark: (chapterNumber: number) => void;
+  onOpenSettings?: () => void;
 }
 
 export const ChapterDrawer: React.FC<ChapterDrawerProps> = ({
@@ -34,6 +36,7 @@ export const ChapterDrawer: React.FC<ChapterDrawerProps> = ({
   currentLang,
   bookmarks,
   onToggleBookmark,
+  onOpenSettings,
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'all' | 'bookmarks'>('all');
@@ -292,9 +295,21 @@ export const ChapterDrawer: React.FC<ChapterDrawerProps> = ({
             )}
           </div>
 
-          {/* Drawer Footer */}
-          <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] shrink-0 text-center">
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+          {/* Drawer Footer with Settings & Credits Button */}
+          <div className="p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#090d16] shrink-0 space-y-2">
+            {onOpenSettings && (
+              <button
+                onClick={() => {
+                  onClose();
+                  onOpenSettings();
+                }}
+                className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-slate-200/80 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-bold transition-colors cursor-pointer"
+              >
+                <Settings className="w-3.5 h-3.5 text-[#059669] dark:text-emerald-400" />
+                <span>{currentLang === 'id' ? 'Setelan Teks, Mode & Kredit' : 'Settings, Theme & Credits'}</span>
+              </button>
+            )}
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center">
               {currentLang === 'id'
                 ? 'Diterjemahkan & disajikan oleh Pustaka Suci Pujashanti'
                 : 'Translated & curated by Pujashanti Sacred Archives'}

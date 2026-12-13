@@ -13,6 +13,7 @@ import {
   Share2,
   ChevronDown,
   Sparkles,
+  Settings,
 } from 'lucide-react';
 import { Language, ThemeMode, FontSize, ChapterItem } from '../services/gitaApi';
 
@@ -25,6 +26,7 @@ interface NavbarProps {
   onChangeFontSize: (size: FontSize) => void;
   onOpenDrawer: () => void;
   onOpenChat?: () => void;
+  onOpenSettings?: () => void;
   currentChapter?: ChapterItem;
   scrollProgress: number; // 0 to 100
   isBookmarked: boolean;
@@ -41,6 +43,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onChangeFontSize,
   onOpenDrawer,
   onOpenChat,
+  onOpenSettings,
   currentChapter,
   scrollProgress,
   isBookmarked,
@@ -254,7 +257,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {onOpenChat && (
             <button
               onClick={onOpenChat}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/50 text-amber-300 hover:text-white transition-all shadow-xs"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/50 text-amber-300 hover:text-white transition-all shadow-xs cursor-pointer"
               title={currentLang === 'id' ? 'Tanya Gita AI' : 'Ask Gita AI'}
               aria-label="Tanya Gita AI"
             >
@@ -262,6 +265,18 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="text-xs font-bold hidden lg:inline">
                 {currentLang === 'id' ? 'Tanya AI' : 'Ask AI'}
               </span>
+            </button>
+          )}
+
+          {/* Setelan & Kredit Modal Trigger */}
+          {onOpenSettings && (
+            <button
+              onClick={onOpenSettings}
+              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-emerald-100 hover:text-white transition-colors cursor-pointer"
+              title={currentLang === 'id' ? 'Setelan & Kredit' : 'Settings & Credits'}
+              aria-label="Buka Setelan dan Kredit"
+            >
+              <Settings className="w-4 h-4" />
             </button>
           )}
 

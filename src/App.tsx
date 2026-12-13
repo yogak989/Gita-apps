@@ -13,6 +13,7 @@ import { ChapterOverviewModal } from './components/ChapterOverviewModal';
 import { InstallPrompt } from './components/InstallPrompt';
 import { SplashScreen } from './components/SplashScreen';
 import { GitaChatbot } from './components/GitaChatbot';
+import { SettingsModal } from './components/SettingsModal';
 import {
   Language,
   ThemeMode,
@@ -86,6 +87,7 @@ export default function App() {
   // 3. UI modal/drawer & scroll state
   const [showSplash, setShowSplash] = useState<boolean>(true);
   const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [isOverviewOpen, setIsOverviewOpen] = useState<boolean>(false);
   const [scrollProgress, setScrollProgress] = useState<number>(0);
@@ -350,6 +352,7 @@ export default function App() {
         onChangeFontSize={setFontSize}
         onOpenDrawer={() => setIsDrawerOpen(true)}
         onOpenChat={() => setIsChatOpen(true)}
+        onOpenSettings={() => setIsSettingsOpen(true)}
         currentChapter={currentChapter}
         scrollProgress={scrollProgress}
         isBookmarked={bookmarks.includes(currentChapterNumber)}
@@ -417,6 +420,7 @@ export default function App() {
         currentLang={currentLang}
         bookmarks={bookmarks}
         onToggleBookmark={handleToggleBookmark}
+        onOpenSettings={() => setIsSettingsOpen(true)}
       />
 
       {/* 5. Chapter Spiritual Overview Modal */}
@@ -445,6 +449,19 @@ export default function App() {
       {showSplash && !chapterContent && (
         <SplashScreen currentLang={currentLang} />
       )}
+
+      {/* 9. Settings, Theme, Typography & Credits Modal */}
+      <SettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        currentLang={currentLang}
+        onLanguageChange={handleLanguageChange}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        onSetTheme={setTheme}
+        fontSize={fontSize}
+        onChangeFontSize={setFontSize}
+      />
     </div>
   );
 }

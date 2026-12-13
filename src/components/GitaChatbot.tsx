@@ -18,6 +18,11 @@ import {
   AlertCircle,
   Minimize2,
   Maximize2,
+  ShieldCheck,
+  Globe,
+  HeartHandshake,
+  Scale,
+  Info,
 } from 'lucide-react';
 import { Language, ChapterItem } from '../services/gitaApi';
 
@@ -62,17 +67,18 @@ export const GitaChatbot: React.FC<GitaChatbotProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
+  const [showStandardsModal, setShowStandardsModal] = useState<boolean>(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
-  // Initial welcome greeting if chat is empty
+  // Initial universal welcome greeting if chat is empty
   useEffect(() => {
     if (messages.length === 0) {
       const greetingText =
         currentLang === 'id'
-          ? 'Om Swastyastu! Rahajeng rauh di Tanya Gita AI. Saya siap mendampingi Anda mendalami makna sloka, ajaran filosofis (Karma, Jnana, Bhakti, & Raja Yoga), serta petunjuk praktis dari 18 Bab Bhagawad Gita. Ada topik atau sloka suci yang ingin Anda renungkan?'
-          : 'Om Swastyastu & Greetings! Welcome to Ask Gita AI. I am here to assist you in exploring the sacred verses, philosophical wisdom (Karma, Jnana, Bhakti, and Raja Yoga), and practical dharma from the 18 chapters of Bhagavad Gita. What would you like to reflect upon today?';
+          ? 'Om Swastyastu & Salam Damai Sejahtera! Selamat datang di Tanya Gita AI. Saya hadir mendampingi Anda menjelajahi 18 Bab Bhagawad Gita dengan prinsip **Universalitas & Netralitas Non-Sektarian**. Ajaran suci ini disajikan secara objektif, sejuk, dan terbuka bagi seluruh kalangan—baik dari berbagai tradisi Hindu maupun sahabat lintas keyakinan dan umum. Ada sloka, renungan batin, atau topik etika kehidupan yang ingin Anda diskusikan?'
+          : 'Om Swastyastu & Greetings of Peace! Welcome to Ask Gita AI. I am here to explore the 18 chapters of Bhagavad Gita with you, guided by **Universal Values & Non-Sectarian Neutrality**. The teachings are presented objectively, peacefully, and inclusively for everyone—across all Hindu traditions and all philosophical or interfaith backgrounds. What verse, moral reflection, or life inquiry would you like to discuss today?';
 
       const initialMessage: ChatMessage = {
         id: 'initial-welcome',
@@ -194,8 +200,8 @@ export const GitaChatbot: React.FC<GitaChatbotProps> = ({
       sessionStorage.removeItem(STORAGE_KEY);
       const greetingText =
         currentLang === 'id'
-          ? 'Om Swastyastu! Percakapan baru telah dimulai. Apa yang ingin Anda tanyakan seputar Bhagawad Gita?'
-          : 'Om Swastyastu! New conversation started. What would you like to inquire about Bhagavad Gita?';
+          ? 'Om Swastyastu & Salam Damai Sejahtera! Percakapan baru telah dimulai. Tanya Gita AI siap mendampingi Anda menjelajahi intisari ajaran dengan prinsip netralitas universal. Apa yang ingin Anda diskusikan?'
+          : 'Om Swastyastu & Greetings of Peace! New conversation started. Ask Gita AI is ready to explore universal wisdom with you. What would you like to discuss?';
 
       setMessages([
         {
@@ -358,11 +364,20 @@ export const GitaChatbot: React.FC<GitaChatbotProps> = ({
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                       Online
                     </span>
+                    <button
+                      onClick={() => setShowStandardsModal(true)}
+                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/20 hover:bg-amber-400/30 text-amber-200 hover:text-white border border-amber-300/40 transition-colors cursor-pointer"
+                      title={currentLang === 'id' ? 'Lihat Standar Netralitas Universal AI' : 'View Universal Neutrality Standards'}
+                      aria-label="Standar Netralitas Universal"
+                    >
+                      <ShieldCheck className="w-3 h-3 text-amber-300" />
+                      <span>{currentLang === 'id' ? 'Standar Netral' : 'Universal'}</span>
+                    </button>
                   </div>
                   <p className="text-[11px] text-emerald-100/80 truncate">
                     {currentLang === 'id'
-                      ? 'Mitra Penuntun Dharma & Filosofi Gita'
-                      : 'Dharma Wisdom & Scripture Companion'}
+                      ? 'Mitra Penuntun Dharma & Filosofi Gita Universal'
+                      : 'Universal Dharma Wisdom & Scripture Companion'}
                   </p>
                 </div>
               </div>
@@ -588,6 +603,130 @@ export const GitaChatbot: React.FC<GitaChatbotProps> = ({
               </div>
             </footer>
           </aside>
+        </div>
+      )}
+
+      {/* 3. Universal Standards & Neutrality Modal */}
+      {showStandardsModal && (
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-[#111827] border border-emerald-500/30 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            {/* Modal Header */}
+            <div className="px-5 py-4 bg-gradient-to-r from-[#064e3b] via-[#059669] to-[#0c2444] text-white flex items-center justify-between border-b-2 border-amber-400">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="w-5 h-5 text-amber-300 shrink-0" />
+                <div>
+                  <h3 className="font-display font-bold text-sm sm:text-base text-white">
+                    {currentLang === 'id'
+                      ? 'Standar Universal & Netralitas AI'
+                      : 'Universal Standards & AI Neutrality'}
+                  </h3>
+                  <p className="text-[11px] text-emerald-100/80">
+                    {currentLang === 'id'
+                      ? 'Pedoman Baku Jawaban Tanya Gita AI'
+                      : 'Gita Dharma AI Core Ethical Guidelines'}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setShowStandardsModal(false)}
+                className="p-1.5 rounded-lg text-emerald-100 hover:text-white hover:bg-white/10 transition-colors"
+                title={currentLang === 'id' ? 'Tutup' : 'Close'}
+                aria-label="Tutup modal standar"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-500/20 text-[#064e3b] dark:text-emerald-300 text-xs">
+                {currentLang === 'id'
+                  ? 'Tanya Gita AI diprogram dengan batas standar ketat agar setiap jawaban bersifat objektif, sejuk, tidak memihak sekte/aliran mana pun, serta dapat diterima dengan nyaman oleh seluruh kalangan (baik dari berbagai aliran Hindu maupun masyarakat non-Hindu).'
+                  : 'Ask Gita AI operates under strict ethical guidelines ensuring every answer is objective, peaceful, non-sectarian, and welcoming to everyone—across all Hindu traditions and all interfaith/philosophical backgrounds.'}
+              </div>
+
+              {/* 4 Pillars */}
+              <div className="grid gap-3">
+                {/* Pillar 1 */}
+                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                  <div className="flex items-center gap-2 mb-1.5 text-[#064e3b] dark:text-emerald-400 font-bold text-xs sm:text-sm">
+                    <Scale className="w-4 h-4 text-amber-500 shrink-0" />
+                    <h4>
+                      {currentLang === 'id'
+                        ? '1. Netralitas Non-Sektarian'
+                        : '1. Non-Sectarian Neutrality'}
+                    </h4>
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300">
+                    {currentLang === 'id'
+                      ? 'Tidak memihak atau memenangkan satu aliran teologis (Advaita, Vishishtadvaita, Dvaita, Shaivisme, Vaishnavisme, ISKCON, Parisada, dll.). Bila terdapat variasi penafsiran sloka, disajikan secara berimbang, objektif, dan saling menghormati sebagai kekayaan filosofi spiritual.'
+                      : 'Never takes sectarian sides among theological schools (Advaita, Vishishtadvaita, Dvaita, Shaivism, Vaishnavism, ISKCON, etc.). Interpretative variations are presented with balance and mutual respect as spiritual richness.'}
+                  </p>
+                </div>
+
+                {/* Pillar 2 */}
+                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                  <div className="flex items-center gap-2 mb-1.5 text-[#064e3b] dark:text-emerald-400 font-bold text-xs sm:text-sm">
+                    <Globe className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <h4>
+                      {currentLang === 'id'
+                        ? '2. Inklusif & Terbuka untuk Non-Hindu'
+                        : '2. Inclusive & Welcoming for Non-Hindus'}
+                    </h4>
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300">
+                    {currentLang === 'id'
+                      ? 'Menjunjung prinsip Vasudhaiva Kutumbakam ("Dunia adalah Satu Keluarga"). Ajaran Gita diangkat sebagai panduan etika moral, psikologi batin, penaklukan ego, dan kedamaian jiwa universal yang bermanfaat bagi siapapun tanpa memandang latar belakang agama.'
+                      : 'Upholds Vasudhaiva Kutumbakam ("The World is One Family"). Presents Gita wisdom as universal human ethics, inner psychology, ego mastery, and peace of mind accessible to all backgrounds.'}
+                  </p>
+                </div>
+
+                {/* Pillar 3 */}
+                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                  <div className="flex items-center gap-2 mb-1.5 text-[#064e3b] dark:text-emerald-400 font-bold text-xs sm:text-sm">
+                    <HeartHandshake className="w-4 h-4 text-blue-500 shrink-0" />
+                    <h4>
+                      {currentLang === 'id'
+                        ? '3. Bebas Dogma & Anti-Polemik'
+                        : '3. Dogma-Free & Non-Divisive'}
+                    </h4>
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300">
+                    {currentLang === 'id'
+                      ? 'Dilarang merendahkan keyakinan agama apa pun, menolak fanatisme sempit, diskriminasi kasta, maupun perdebatan politik praktis. Pertanyaan provokatif diarahkan kembali pada nilai kebajikan budi pekerti luhur.'
+                      : 'Strictly avoids disparaging any faith, rejects narrow fanaticism, caste bias, and political polemics. Redirects provocative queries toward core virtues and inner harmony.'}
+                  </p>
+                </div>
+
+                {/* Pillar 4 */}
+                <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50">
+                  <div className="flex items-center gap-2 mb-1.5 text-[#064e3b] dark:text-emerald-400 font-bold text-xs sm:text-sm">
+                    <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
+                    <h4>
+                      {currentLang === 'id'
+                        ? '4. Rujukan Sloka Otentik & Aplikasi Hidup'
+                        : '4. Authentic Verses & Practical Living'}
+                    </h4>
+                  </div>
+                  <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300">
+                    {currentLang === 'id'
+                      ? 'Mengacu langsung pada 18 Bab Bhagawad Gita dengan menekankan solusi nyata dalam kehidupan: bekerja ikhlas tanpa diperbudak hasil (Karma Yoga), ketenangan batin meditasi (Dhyana Yoga), kejernihan akal (Jnana), dan ketulusan kasih (Bhakti).'
+                      : 'Anchors directly to the 18 chapters of Bhagavad Gita, highlighting practical everyday life applications: selfless action (Karma Yoga), mental stillness (Dhyana), discernment (Jnana), and pure devotion (Bhakti).'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Modal Footer */}
+            <div className="p-4 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+              <button
+                onClick={() => setShowStandardsModal(false)}
+                className="px-5 py-2 rounded-lg bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-sm cursor-pointer"
+              >
+                {currentLang === 'id' ? 'Saya Mengerti' : 'I Understand'}
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </>
