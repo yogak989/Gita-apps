@@ -100,7 +100,7 @@ export const InstallPrompt: React.FC<InstallPromptProps> = ({ currentLang }) => 
           alt="Ikon Aplikasi Bhagawad Gita Online"
           width="44"
           height="44"
-          className="w-11 h-11 rounded-xl border border-amber-400/40 object-cover shrink-0 bg-[#0b2443]"
+          className="w-11 h-11 rounded-xl border border-emerald-500/30 object-contain p-0.5 shrink-0 bg-white"
         />
 
         <div className="flex-1 min-w-0">
@@ -146,7 +146,7 @@ export const InstallPrompt: React.FC<InstallPromptProps> = ({ currentLang }) => 
                 alt="Ikon Aplikasi Bhagawad Gita Online"
                 width="44"
                 height="44"
-                className="w-11 h-11 rounded-xl border border-amber-400/40 object-cover shrink-0 bg-[#0b2443]"
+                className="w-11 h-11 rounded-xl border border-emerald-500/30 object-contain p-0.5 shrink-0 bg-white"
               />
               <div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">

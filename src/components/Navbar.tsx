@@ -12,6 +12,7 @@ import {
   Bookmark,
   Share2,
   ChevronDown,
+  Sparkles,
 } from 'lucide-react';
 import { Language, ThemeMode, FontSize, ChapterItem } from '../services/gitaApi';
 
@@ -23,6 +24,7 @@ interface NavbarProps {
   fontSize: FontSize;
   onChangeFontSize: (size: FontSize) => void;
   onOpenDrawer: () => void;
+  onOpenChat?: () => void;
   currentChapter?: ChapterItem;
   scrollProgress: number; // 0 to 100
   isBookmarked: boolean;
@@ -38,6 +40,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   fontSize,
   onChangeFontSize,
   onOpenDrawer,
+  onOpenChat,
   currentChapter,
   scrollProgress,
   isBookmarked,
@@ -246,6 +249,21 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <Share2 className="w-4 h-4" />
           </button>
+
+          {/* Tanya Gita AI Quick Button */}
+          {onOpenChat && (
+            <button
+              onClick={onOpenChat}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/50 text-amber-300 hover:text-white transition-all shadow-xs"
+              title={currentLang === 'id' ? 'Tanya Gita AI' : 'Ask Gita AI'}
+              aria-label="Tanya Gita AI"
+            >
+              <Sparkles className="w-4 h-4 text-amber-300 animate-pulse" />
+              <span className="text-xs font-bold hidden lg:inline">
+                {currentLang === 'id' ? 'Tanya AI' : 'Ask AI'}
+              </span>
+            </button>
+          )}
 
         </div>
       </div>

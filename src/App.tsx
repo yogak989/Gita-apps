@@ -11,6 +11,8 @@ import { BottomBar } from './components/BottomBar';
 import { SkeletonLoader } from './components/SkeletonLoader';
 import { ChapterOverviewModal } from './components/ChapterOverviewModal';
 import { InstallPrompt } from './components/InstallPrompt';
+import { SplashScreen } from './components/SplashScreen';
+import { GitaChatbot } from './components/GitaChatbot';
 import {
   Language,
   ThemeMode,
@@ -82,10 +84,22 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   // 3. UI modal/drawer & scroll state
+  const [showSplash, setShowSplash] = useState<boolean>(true);
+  const [isChatOpen, setIsChatOpen] = useState<boolean>(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState<boolean>(false);
   const [isOverviewOpen, setIsOverviewOpen] = useState<boolean>(false);
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
+
+  // Dismiss splash screen once first chapter content is loaded
+  useEffect(() => {
+    if (chapterContent) {
+      const timer = setTimeout(() => {
+        setShowSplash(false);
+      }, 700);
+      return () => clearTimeout(timer);
+    }
+  }, [chapterContent]);
 
   // Synchronize HTML theme class on mount & changes
   useEffect(() => {
@@ -142,7 +156,7 @@ export default function App() {
     const canonicalUrl = currentChapter
       ? `${window.location.origin}/?lang=${currentLang}&slug=${encodeURIComponent(currentChapter.slug)}`
       : `${window.location.origin}${window.location.pathname}`;
-    const previewImageUrl = `${window.location.origin}/assets/aistudio/1796968048135_6101125a.jpg`;
+    const previewImageUrl = `${window.location.origin}/assets/aistudio/Gemini_Generated_Image_ggxmmeggxmmeggxm_5693b541.jpeg`;
 
     const canonicalTag = document.querySelector('link[rel="canonical"]');
     if (canonicalTag) {
@@ -335,6 +349,7 @@ export default function App() {
         fontSize={fontSize}
         onChangeFontSize={setFontSize}
         onOpenDrawer={() => setIsDrawerOpen(true)}
+        onOpenChat={() => setIsChatOpen(true)}
         currentChapter={currentChapter}
         scrollProgress={scrollProgress}
         isBookmarked={bookmarks.includes(currentChapterNumber)}
@@ -416,6 +431,20 @@ export default function App() {
 
       {/* 6. PWA Mobile Install Prompt Banner */}
       <InstallPrompt currentLang={currentLang} />
+
+      {/* 7. Interactive Bhagawad Gita Dharma Chatbot */}
+      <GitaChatbot
+        currentLang={currentLang}
+        currentChapter={currentChapter}
+        isOpen={isChatOpen}
+        onClose={() => setIsChatOpen(false)}
+        onOpen={() => setIsChatOpen(true)}
+      />
+
+      {/* 8. Initial Sacred Splash Screen */}
+      {showSplash && !chapterContent && (
+        <SplashScreen currentLang={currentLang} />
+      )}
     </div>
   );
 }
