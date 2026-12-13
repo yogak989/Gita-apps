@@ -23,8 +23,11 @@ import {
   HeartHandshake,
   Scale,
   Info,
+  Lock,
+  LogOut,
 } from 'lucide-react';
 import { Language, ChapterItem } from '../services/gitaApi';
+import { useAuth } from '../contexts/AuthContext';
 
 interface ChatMessage {
   id: string;
@@ -50,6 +53,17 @@ export const GitaChatbot: React.FC<GitaChatbotProps> = ({
   onClose,
   onOpen,
 }) => {
+  const {
+    user,
+    authReady,
+    isSigningIn,
+    authError,
+    signInWithGoogle,
+    signOutUser,
+    getIdToken,
+    clearAuthError,
+  } = useAuth();
+
   const [messages, setMessages] = useState<ChatMessage[]>(() => {
     try {
       const saved = sessionStorage.getItem(STORAGE_KEY);
@@ -103,25 +117,35 @@ export const GitaChatbot: React.FC<GitaChatbotProps> = ({
 
   // Scroll to bottom when messages update
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && user) {
       messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [messages, isOpen, isLoading]);
+  }, [messages, isOpen, isLoading, user]);
 
-  // Focus input when opened
+  // Focus input when opened and signed in
   useEffect(() => {
-    if (isOpen) {
+    if (isOpen && user) {
       setTimeout(() => {
         inputRef.current?.focus();
       }, 200);
     }
-  }, [isOpen]);
+  }, [isOpen, user]);
 
   const handleSendMessage = async (textToSend?: string) => {
     const text = (textToSend ?? input).trim();
-    if (!text || isLoading) return;
+    if (!text || isLoading || !user) return;
 
     setError(null);
+    const idToken = await getIdToken();
+    if (!idToken) {
+      setError(
+        currentLang === 'id'
+          ? 'Silakan masuk menggunakan akun Google terlebih dahulu.'
+          : 'Please sign in with Google first.'
+      );
+      return;
+    }
+
     const userMsgId = `user-${Date.now()}`;
     const userMessage: ChatMessage = {
       id: userMsgId,
@@ -140,6 +164,7 @@ export const GitaChatbot: React.FC<GitaChatbotProps> = ({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Authorization: `Bearer ${idToken}`,
         },
         body: JSON.stringify({
           messages: nextMessages.map((m) => ({
@@ -163,7 +188,11 @@ export const GitaChatbot: React.FC<GitaChatbotProps> = ({
       }
 
       const data = await response.json();
-      const aiReplyText = data.reply || (currentLang === 'id' ? 'Maaf, tidak ada tanggapan yang diterima.' : 'Sorry, no response received.');
+      const aiReplyText =
+        data.reply ||
+        (currentLang === 'id'
+          ? 'Maaf, tidak ada tanggapan yang diterima.'
+          : 'Sorry, no response received.');
 
       const aiMessage: ChatMessage = {
         id: `model-${Date.now()}`,
@@ -391,14 +420,16 @@ export const GitaChatbot: React.FC<GitaChatbotProps> = ({
                 >
                   {isExpanded ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
                 </button>
-                <button
-                  onClick={handleResetChat}
-                  className="p-1.5 rounded-lg text-emerald-100 hover:text-white hover:bg-white/10 transition-colors"
-                  title={currentLang === 'id' ? 'Hapus riwayat chat' : 'Clear conversation'}
-                  aria-label="Reset chat"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                </button>
+                {user && (
+                  <button
+                    onClick={handleResetChat}
+                    className="p-1.5 rounded-lg text-emerald-100 hover:text-white hover:bg-white/10 transition-colors"
+                    title={currentLang === 'id' ? 'Hapus riwayat chat' : 'Clear conversation'}
+                    aria-label="Reset chat"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                  </button>
+                )}
                 <button
                   onClick={onClose}
                   className="p-1.5 rounded-lg text-emerald-100 hover:text-white hover:bg-white/10 transition-colors"
@@ -410,198 +441,333 @@ export const GitaChatbot: React.FC<GitaChatbotProps> = ({
               </div>
             </header>
 
-            {/* Reading Context Notification Badge */}
-            {currentChapter && (
-              <div className="px-4 py-2 bg-emerald-50 dark:bg-emerald-950/40 border-b border-emerald-500/15 flex items-center justify-between text-xs text-emerald-900 dark:text-emerald-200 shrink-0">
-                <div className="flex items-center gap-2 truncate">
-                  <BookOpen className="w-3.5 h-3.5 text-[#059669] shrink-0" />
-                  <span className="font-semibold text-[#064e3b] dark:text-emerald-300">
-                    {currentLang === 'id' ? 'Konteks Bab:' : 'Context:'}
-                  </span>
-                  <span className="truncate">
-                    Bab {currentChapter.number} - {currentChapter.title}
-                  </span>
-                </div>
-                <span className="text-[10px] font-mono text-[#059669] dark:text-emerald-400 shrink-0 uppercase tracking-wider">
-                  Aktif
-                </span>
-              </div>
-            )}
-
-            {/* Messages Scroll Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
-              {messages.map((msg) => {
-                const isUser = msg.role === 'user';
-                return (
-                  <div
-                    key={msg.id}
-                    className={`flex items-start gap-2.5 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
-                  >
-                    {/* Avatar */}
-                    <div
-                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
-                        isUser
-                          ? 'bg-[#059669] text-white shadow-sm'
-                          : 'bg-emerald-100 dark:bg-emerald-900/60 text-[#064e3b] dark:text-emerald-300 border border-emerald-500/20'
-                      }`}
-                    >
-                      {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
-                    </div>
-
-                    {/* Bubble */}
-                    <div
-                      className={`group relative max-w-[85%] rounded-2xl p-3.5 text-xs sm:text-sm shadow-xs transition-colors ${
-                        isUser
-                          ? 'bg-[#059669] text-white rounded-tr-none'
-                          : 'bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 text-slate-800 dark:text-slate-100 rounded-tl-none'
-                      }`}
-                    >
-                      <div className="space-y-1">
-                        {isUser ? (
-                          <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
-                        ) : (
-                          renderFormattedContent(msg.content)
-                        )}
-                      </div>
-
-                      {/* Bubble Footer & Actions */}
-                      <div
-                        className={`mt-2 flex items-center justify-between gap-3 text-[10px] ${
-                          isUser ? 'text-emerald-100/80' : 'text-slate-400 dark:text-slate-400'
-                        }`}
-                      >
-                        <span>{msg.timestamp}</span>
-
-                        {!isUser && (
-                          <button
-                            onClick={() => handleCopyMessage(msg.id, msg.content)}
-                            className="inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 hover:text-[#059669] dark:hover:text-emerald-400 transition-opacity"
-                            title={currentLang === 'id' ? 'Salin jawaban' : 'Copy answer'}
-                          >
-                            {copiedId === msg.id ? (
-                              <>
-                                <Check className="w-3 h-3 text-[#059669]" />
-                                <span>{currentLang === 'id' ? 'Tersalin' : 'Copied'}</span>
-                              </>
-                            ) : (
-                              <>
-                                <Copy className="w-3 h-3" />
-                                <span>{currentLang === 'id' ? 'Salin' : 'Copy'}</span>
-                              </>
-                            )}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-
-              {/* Loading Indicator */}
-              {isLoading && (
-                <div className="flex items-start gap-2.5">
-                  <div className="w-7 h-7 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-[#064e3b] dark:text-emerald-300 border border-emerald-500/20 flex items-center justify-center shrink-0">
-                    <Bot className="w-4 h-4 animate-pulse" />
-                  </div>
-                  <div className="p-3.5 rounded-2xl rounded-tl-none bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 flex items-center gap-2">
-                    <div className="flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#059669] animate-bounce [animation-delay:-0.3s]" />
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce [animation-delay:-0.15s]" />
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#059669] animate-bounce" />
-                    </div>
-                    <span className="italic font-serif">
-                      {currentLang === 'id'
-                        ? 'Gita AI sedang merenungkan ajaran suci...'
-                        : 'Gita AI is meditating on sacred wisdom...'}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* Error banner */}
-              {error && (
-                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-xs text-red-700 dark:text-red-300 flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <div className="flex-1">
-                    <p className="font-semibold">{error}</p>
-                    <p className="mt-1 text-[11px] opacity-80">
-                      {currentLang === 'id'
-                        ? 'Periksa sambungan internet atau kunci API di panel Secrets.'
-                        : 'Please check your connection or API key.'}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Suggested Starter Chips */}
-            {messages.length <= 2 && !isLoading && (
-              <div className="px-4 py-2 border-t border-slate-100 dark:border-slate-800 shrink-0">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                  {currentLang === 'id' ? 'Pertanyaan yang Disarankan:' : 'Suggested Questions:'}
+            {!authReady ? (
+              /* Auth Loading State */
+              <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
+                <div className="w-10 h-10 rounded-full border-2 border-[#059669] border-t-transparent animate-spin mb-3" />
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                  {currentLang === 'id' ? 'Memeriksa sesi login Google...' : 'Checking Google sign-in session...'}
                 </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {suggestions.map((q, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => handleSendMessage(q)}
-                      className="text-[11px] text-left px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-500/20 text-[#064e3b] dark:text-emerald-200 transition-colors"
-                    >
-                      {q}
-                    </button>
-                  ))}
-                </div>
               </div>
-            )}
-
-            {/* Input Bar */}
-            <footer className="p-3 bg-white dark:bg-[#0f172a] border-t border-slate-200 dark:border-slate-800 shrink-0">
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  handleSendMessage();
-                }}
-                className="flex items-end gap-2"
-              >
-                <div className="relative flex-1">
-                  <textarea
-                    ref={inputRef}
-                    value={input}
-                    onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={handleKeyDown}
-                    placeholder={
-                      currentLang === 'id'
-                        ? currentChapter
-                          ? `Tanyakan tentang Bab ${currentChapter.number} atau ajaran Gita...`
-                          : 'Tanyakan sloka, makna filosofi, atau ajaran Dharma...'
-                        : 'Ask about verses, philosophy, or Dharma...'
-                    }
-                    rows={1}
-                    className="w-full resize-none max-h-32 min-h-[42px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#059669] focus:border-transparent transition-all"
+            ) : !user ? (
+              /* Google Sign-In Gate */
+              <div className="flex-1 overflow-y-auto flex flex-col items-center justify-center p-6 text-center space-y-5">
+                <div className="relative">
+                  <div className="absolute -inset-2 rounded-full bg-emerald-500/15 blur-lg" />
+                  <img
+                    src="/assets/aistudio/Gemini_Generated_Image_ggxmmeggxmmeggxm_5693b541.jpeg"
+                    alt="Bhagawad Gita AI"
+                    width="88"
+                    height="88"
+                    className="relative w-22 h-22 rounded-2xl border-2 border-emerald-500/30 bg-white object-contain p-1 shadow-lg"
                   />
+                  <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-[#059669] text-white flex items-center justify-center border-2 border-white dark:border-[#0f172a] shadow">
+                    <Lock className="w-3.5 h-3.5" />
+                  </div>
                 </div>
+
+                <div className="space-y-2 max-w-sm">
+                  <h3 className="font-display font-bold text-lg text-[#064e3b] dark:text-emerald-300">
+                    {currentLang === 'id'
+                      ? 'Login dengan Google untuk Bertanya'
+                      : 'Sign in with Google to Chat'}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                    {currentLang === 'id'
+                      ? 'Untuk menjaga keamanan dan membatasi penggunaan kuota API key agar tetap tersedia bagi semua pembaca, akses ke asisten Tanya Gita AI khusus bagi pengguna yang masuk dengan akun Google.'
+                      : 'To protect API key usage and keep the service sustainable for all readers, Ask Gita AI is reserved for users signed in with a Google account.'}
+                  </p>
+                </div>
+
+                {authError && (
+                  <div className="w-full max-w-sm p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-xs text-red-700 dark:text-red-300 flex items-start gap-2 text-left">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                      <p className="font-semibold">{authError}</p>
+                    </div>
+                    <button
+                      onClick={clearAuthError}
+                      className="text-red-500 hover:text-red-700"
+                      aria-label="Tutup pesan error"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
 
                 <button
-                  type="submit"
-                  disabled={!input.trim() || isLoading}
-                  className="h-[42px] px-4 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs shadow-md transition-all flex items-center justify-center shrink-0"
-                  title={currentLang === 'id' ? 'Kirim pertanyaan' : 'Send message'}
-                  aria-label="Kirim"
+                  onClick={signInWithGoogle}
+                  disabled={isSigningIn}
+                  className="w-full max-w-xs flex items-center justify-center gap-3 px-5 py-3 rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white border border-slate-300 dark:border-slate-600 font-bold text-sm shadow-md hover:shadow-lg transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <Send className="w-4 h-4" />
+                  {isSigningIn ? (
+                    <span className="w-5 h-5 rounded-full border-2 border-[#059669] border-t-transparent animate-spin" />
+                  ) : (
+                    <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                      <path
+                        fill="#4285F4"
+                        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+                      />
+                      <path
+                        fill="#EA4335"
+                        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+                      />
+                    </svg>
+                  )}
+                  <span>
+                    {isSigningIn
+                      ? currentLang === 'id'
+                        ? 'Menghubungkan...'
+                        : 'Signing in...'
+                      : currentLang === 'id'
+                      ? 'Masuk dengan Google'
+                      : 'Sign in with Google'}
+                  </span>
                 </button>
-              </form>
-              <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-400 px-1">
-                <span>
+
+                <div className="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/30 border border-emerald-500/20 max-w-sm text-[11px] text-[#064e3b] dark:text-emerald-300 leading-relaxed">
                   {currentLang === 'id'
-                    ? 'Tekan Enter untuk mengirim • Shift+Enter untuk baris baru'
-                    : 'Press Enter to send • Shift+Enter for newline'}
-                </span>
-                <span className="font-mono text-emerald-600 dark:text-emerald-400">Gemini AI</span>
+                    ? 'Seluruh teks 18 Bab Bhagawad Gita tetap dapat dibaca gratis tanpa login.'
+                    : 'All 18 chapters of the Bhagavad Gita remain freely readable without signing in.'}
+                </div>
               </div>
-            </footer>
+            ) : (
+              <>
+                {/* Authenticated Google User Strip */}
+                <div className="px-4 py-2 bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+                  <div className="flex items-center gap-2 min-w-0">
+                    {user.photoURL ? (
+                      <img
+                        src={user.photoURL}
+                        alt={user.displayName || 'Google User'}
+                        width="24"
+                        height="24"
+                        referrerPolicy="no-referrer"
+                        className="w-6 h-6 rounded-full border border-emerald-500/40 object-cover shrink-0"
+                      />
+                    ) : (
+                      <div className="w-6 h-6 rounded-full bg-[#059669] text-white flex items-center justify-center text-[11px] font-bold shrink-0">
+                        {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
+                      </div>
+                    )}
+                    <div className="min-w-0 flex flex-col">
+                      <span className="text-[11px] font-bold text-slate-800 dark:text-slate-100 truncate">
+                        {user.displayName || user.email}
+                      </span>
+                      {user.displayName && user.email && (
+                        <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate leading-none">
+                          {user.email}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <button
+                    onClick={signOutUser}
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer shrink-0"
+                    title={currentLang === 'id' ? 'Keluar dari akun Google' : 'Sign out'}
+                  >
+                    <LogOut className="w-3 h-3" />
+                    <span>{currentLang === 'id' ? 'Keluar' : 'Sign Out'}</span>
+                  </button>
+                </div>
+
+                {/* Reading Context Notification Badge */}
+                {currentChapter && (
+                  <div className="px-4 py-2 bg-emerald-50 dark:bg-emerald-950/40 border-b border-emerald-500/15 flex items-center justify-between text-xs text-emerald-900 dark:text-emerald-200 shrink-0">
+                    <div className="flex items-center gap-2 truncate">
+                      <BookOpen className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+                      <span className="font-semibold text-[#064e3b] dark:text-emerald-300">
+                        {currentLang === 'id' ? 'Konteks Bab:' : 'Context:'}
+                      </span>
+                      <span className="truncate">
+                        Bab {currentChapter.number} - {currentChapter.title}
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-mono text-[#059669] dark:text-emerald-400 shrink-0 uppercase tracking-wider">
+                      Aktif
+                    </span>
+                  </div>
+                )}
+
+                {/* Messages Scroll Area */}
+                <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                  {messages.map((msg) => {
+                    const isUser = msg.role === 'user';
+                    return (
+                      <div
+                        key={msg.id}
+                        className={`flex items-start gap-2.5 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
+                      >
+                        {/* Avatar */}
+                        <div
+                          className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
+                            isUser
+                              ? 'bg-[#059669] text-white shadow-sm'
+                              : 'bg-emerald-100 dark:bg-emerald-900/60 text-[#064e3b] dark:text-emerald-300 border border-emerald-500/20'
+                          }`}
+                        >
+                          {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
+                        </div>
+
+                        {/* Bubble */}
+                        <div
+                          className={`group relative max-w-[85%] rounded-2xl p-3.5 text-xs sm:text-sm shadow-xs transition-colors ${
+                            isUser
+                              ? 'bg-[#059669] text-white rounded-tr-none'
+                              : 'bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 text-slate-800 dark:text-slate-100 rounded-tl-none'
+                          }`}
+                        >
+                          <div className="space-y-1">
+                            {isUser ? (
+                              <p className="whitespace-pre-wrap leading-relaxed">{msg.content}</p>
+                            ) : (
+                              renderFormattedContent(msg.content)
+                            )}
+                          </div>
+
+                          {/* Bubble Footer & Actions */}
+                          <div
+                            className={`mt-2 flex items-center justify-between gap-3 text-[10px] ${
+                              isUser ? 'text-emerald-100/80' : 'text-slate-400 dark:text-slate-400'
+                            }`}
+                          >
+                            <span>{msg.timestamp}</span>
+
+                            {!isUser && (
+                              <button
+                                onClick={() => handleCopyMessage(msg.id, msg.content)}
+                                className="inline-flex items-center gap-1 opacity-0 group-hover:opacity-100 hover:text-[#059669] dark:hover:text-emerald-400 transition-opacity"
+                                title={currentLang === 'id' ? 'Salin jawaban' : 'Copy answer'}
+                              >
+                                {copiedId === msg.id ? (
+                                  <>
+                                    <Check className="w-3 h-3 text-[#059669]" />
+                                    <span>{currentLang === 'id' ? 'Tersalin' : 'Copied'}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="w-3 h-3" />
+                                    <span>{currentLang === 'id' ? 'Salin' : 'Copy'}</span>
+                                  </>
+                                )}
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {/* Loading Indicator */}
+                  {isLoading && (
+                    <div className="flex items-start gap-2.5">
+                      <div className="w-7 h-7 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-[#064e3b] dark:text-emerald-300 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                        <Bot className="w-4 h-4 animate-pulse" />
+                      </div>
+                      <div className="p-3.5 rounded-2xl rounded-tl-none bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 text-xs text-slate-600 dark:text-slate-300 flex items-center gap-2">
+                        <div className="flex items-center gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#059669] animate-bounce [animation-delay:-0.3s]" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-bounce [animation-delay:-0.15s]" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#059669] animate-bounce" />
+                        </div>
+                        <span className="italic font-serif">
+                          {currentLang === 'id'
+                            ? 'Gita AI sedang merenungkan ajaran suci...'
+                            : 'Gita AI is meditating on sacred wisdom...'}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Error banner */}
+                  {error && (
+                    <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-xs text-red-700 dark:text-red-300 flex items-start gap-2">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <div className="flex-1">
+                        <p className="font-semibold">{error}</p>
+                      </div>
+                    </div>
+                  )}
+
+                  <div ref={messagesEndRef} />
+                </div>
+
+                {/* Suggested Starter Chips */}
+                {messages.length <= 2 && !isLoading && (
+                  <div className="px-4 py-2 border-t border-slate-100 dark:border-slate-800 shrink-0">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                      {currentLang === 'id' ? 'Pertanyaan yang Disarankan:' : 'Suggested Questions:'}
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {suggestions.map((q, idx) => (
+                        <button
+                          key={idx}
+                          onClick={() => handleSendMessage(q)}
+                          className="text-[11px] text-left px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 border border-emerald-500/20 text-[#064e3b] dark:text-emerald-200 transition-colors"
+                        >
+                          {q}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Input Bar */}
+                <footer className="p-3 bg-white dark:bg-[#0f172a] border-t border-slate-200 dark:border-slate-800 shrink-0">
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      handleSendMessage();
+                    }}
+                    className="flex items-end gap-2"
+                  >
+                    <div className="relative flex-1">
+                      <textarea
+                        ref={inputRef}
+                        value={input}
+                        onChange={(e) => setInput(e.target.value)}
+                        onKeyDown={handleKeyDown}
+                        placeholder={
+                          currentLang === 'id'
+                            ? currentChapter
+                              ? `Tanyakan tentang Bab ${currentChapter.number} atau ajaran Gita...`
+                              : 'Tanyakan sloka, makna filosofi, atau ajaran Dharma...'
+                            : 'Ask about verses, philosophy, or Dharma...'
+                        }
+                        rows={1}
+                        className="w-full resize-none max-h-32 min-h-[42px] px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#059669] focus:border-transparent transition-all"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={!input.trim() || isLoading}
+                      className="h-[42px] px-4 rounded-xl bg-[#059669] hover:bg-[#047857] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs shadow-md transition-all flex items-center justify-center shrink-0"
+                      title={currentLang === 'id' ? 'Kirim pertanyaan' : 'Send message'}
+                      aria-label="Kirim"
+                    >
+                      <Send className="w-4 h-4" />
+                    </button>
+                  </form>
+                  <div className="mt-1.5 flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-400 px-1">
+                    <span>
+                      {currentLang === 'id'
+                        ? 'Tekan Enter untuk mengirim • Shift+Enter untuk baris baru'
+                        : 'Press Enter to send • Shift+Enter for newline'}
+                    </span>
+                    <span className="font-mono text-emerald-600 dark:text-emerald-400">Gemini AI</span>
+                  </div>
+                </footer>
+              </>
+            )}
           </aside>
         </div>
       )}

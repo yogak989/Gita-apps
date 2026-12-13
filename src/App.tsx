@@ -345,11 +345,8 @@ export default function App() {
       {/* 1. Sticky Top Navbar */}
       <Navbar
         currentLang={currentLang}
-        onLanguageChange={handleLanguageChange}
         theme={theme}
         onToggleTheme={handleToggleTheme}
-        fontSize={fontSize}
-        onChangeFontSize={setFontSize}
         onOpenDrawer={() => setIsDrawerOpen(true)}
         onOpenChat={() => setIsChatOpen(true)}
         onOpenSettings={() => setIsSettingsOpen(true)}

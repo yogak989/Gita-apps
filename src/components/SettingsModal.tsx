@@ -19,8 +19,11 @@ import {
   User,
   ShieldCheck,
   Check,
+  LogOut,
+  Lock,
 } from 'lucide-react';
 import { Language, ThemeMode, FontSize } from '../services/gitaApi';
+import { useAuth } from '../contexts/AuthContext';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -46,6 +49,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onChangeFontSize,
 }) => {
   const [activeTab, setActiveTab] = useState<'settings' | 'credits'>('settings');
+  const { user, isSigningIn, signInWithGoogle, signOutUser } = useAuth();
 
   if (!isOpen) return null;
 
@@ -324,6 +328,77 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       : 'You have a right to perform your prescribed duty, but not to the fruits.'}
                   </p>
                 </div>
+              </section>
+
+              {/* 4. Akun Google (Akses Chatbot AI) */}
+              <section aria-labelledby="heading-google-auth" className="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <div className="flex items-center gap-2 text-[#064e3b] dark:text-emerald-400 font-bold text-xs uppercase tracking-wider">
+                  <Lock className="w-4 h-4 text-[#059669]" />
+                  <h3 id="heading-google-auth">
+                    {currentLang === 'id' ? 'Akun Google (Akses Tanya Gita AI)' : 'Google Account (Ask Gita AI)'}
+                  </h3>
+                </div>
+
+                {user ? (
+                  <div className="p-3.5 rounded-xl border border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/30 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {user.photoURL ? (
+                        <img
+                          src={user.photoURL}
+                          alt={user.displayName || 'Google User'}
+                          width="36"
+                          height="36"
+                          referrerPolicy="no-referrer"
+                          className="w-9 h-9 rounded-full border border-emerald-500/40 object-cover shrink-0"
+                        />
+                      ) : (
+                        <div className="w-9 h-9 rounded-full bg-[#059669] text-white flex items-center justify-center font-bold text-sm shrink-0">
+                          {(user.displayName || user.email || 'U').charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <p className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white truncate">
+                          {user.displayName || user.email}
+                        </p>
+                        {user.email && (
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                            {user.email}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <button
+                      onClick={signOutUser}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 hover:text-red-600 dark:hover:text-red-400 hover:border-red-300 dark:hover:border-red-800 transition-colors cursor-pointer shrink-0"
+                    >
+                      <LogOut className="w-3.5 h-3.5" />
+                      <span>{currentLang === 'id' ? 'Keluar' : 'Sign Out'}</span>
+                    </button>
+                  </div>
+                ) : (
+                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <p className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      {currentLang === 'id'
+                        ? 'Masuk dengan Google untuk mengakses Tanya Gita AI. Pembacaan 18 bab tetap gratis tanpa login.'
+                        : 'Sign in with Google to use Ask Gita AI. All 18 chapters remain free without signing in.'}
+                    </p>
+                    <button
+                      onClick={signInWithGoogle}
+                      disabled={isSigningIn}
+                      className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs transition-colors shadow-sm cursor-pointer disabled:opacity-60 shrink-0"
+                    >
+                      <span>
+                        {isSigningIn
+                          ? currentLang === 'id'
+                            ? 'Menghubungkan...'
+                            : 'Signing in...'
+                          : currentLang === 'id'
+                          ? 'Masuk Google'
+                          : 'Google Sign In'}
+                      </span>
+                    </button>
+                  </div>
+                )}
               </section>
             </div>
           ) : (

@@ -5,9 +5,12 @@
 
 import express, { Request, Response } from 'express';
 import { createServer as createViteServer } from 'vite';
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
+import { initializeApp, getApps, getApp } from 'firebase-admin/app';
+import { getAuth, DecodedIdToken } from 'firebase-admin/auth';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -18,7 +21,78 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
-app.use(express.json());
+app.use(express.json({ limit: '64kb' }));
+
+// Initialize Firebase Admin (only projectId needed for verifyIdToken)
+let adminAuth: ReturnType<typeof getAuth> | null = null;
+try {
+  const configPath = path.resolve(__dirname, 'firebase-applet-config.json');
+  if (fs.existsSync(configPath)) {
+    const firebaseConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+    if (firebaseConfig.projectId && firebaseConfig.projectId !== 'remixed-project-id') {
+      const adminApp = getApps().length
+        ? getApp()
+        : initializeApp({ projectId: firebaseConfig.projectId });
+      adminAuth = getAuth(adminApp);
+    }
+  }
+} catch (err) {
+  console.error('Failed to initialize Firebase Admin for token verification:', err);
+}
+
+// Per-user rate limiter to protect Gemini API key usage
+interface RateRecord {
+  shortWindowTimestamps: number[];
+  dayCount: number;
+  dayStart: number;
+}
+const userRateMap = new Map<string, RateRecord>();
+const SHORT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const MAX_SHORT_WINDOW_REQ = 15;
+const DAY_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
+const MAX_DAILY_REQ = 60;
+
+function checkUserRateLimit(uid: string): { allowed: boolean; remainingDaily: number; retryAfterSec?: number } {
+  const now = Date.now();
+  let record = userRateMap.get(uid);
+  if (!record) {
+    record = { shortWindowTimestamps: [], dayCount: 0, dayStart: now };
+    userRateMap.set(uid, record);
+  }
+
+  // Reset daily counter if 24h passed
+  if (now - record.dayStart >= DAY_WINDOW_MS) {
+    record.dayCount = 0;
+    record.dayStart = now;
+  }
+
+  // Prune expired timestamps from 10-min window
+  record.shortWindowTimestamps = record.shortWindowTimestamps.filter(
+    (ts) => now - ts < SHORT_WINDOW_MS
+  );
+
+  if (record.dayCount >= MAX_DAILY_REQ) {
+    const retryAfterSec = Math.ceil((DAY_WINDOW_MS - (now - record.dayStart)) / 1000);
+    return { allowed: false, remainingDaily: 0, retryAfterSec };
+  }
+
+  if (record.shortWindowTimestamps.length >= MAX_SHORT_WINDOW_REQ) {
+    const oldest = record.shortWindowTimestamps[0];
+    const retryAfterSec = Math.ceil((SHORT_WINDOW_MS - (now - oldest)) / 1000);
+    return {
+      allowed: false,
+      remainingDaily: Math.max(0, MAX_DAILY_REQ - record.dayCount),
+      retryAfterSec,
+    };
+  }
+
+  record.shortWindowTimestamps.push(now);
+  record.dayCount += 1;
+  return {
+    allowed: true,
+    remainingDaily: Math.max(0, MAX_DAILY_REQ - record.dayCount),
+  };
+}
 
 // Initialize GoogleGenAI client (with User-Agent header for telemetry)
 const apiKey = process.env.GEMINI_API_KEY;
@@ -38,6 +112,7 @@ app.get('/api/health', (_req: Request, res: Response) => {
   res.json({
     status: 'ok',
     hasApiKey: Boolean(apiKey),
+    authConfigured: Boolean(adminAuth),
     timestamp: new Date().toISOString(),
   });
 });
@@ -57,9 +132,46 @@ interface ChatRequestBody {
   lang?: 'id' | 'en';
 }
 
-// Interactive Bhagawad Gita Dharma Chat Endpoint
+// Interactive Bhagawad Gita Dharma Chat Endpoint (Protected by Google Sign-In)
 app.post('/api/chat', async (req: Request<{}, {}, ChatRequestBody>, res: Response) => {
   try {
+    if (!adminAuth) {
+      return res.status(503).json({
+        error: 'Layanan autentikasi belum siap. Pastikan konfigurasi Firebase sudah aktif.',
+      });
+    }
+
+    // 1. Verify Bearer ID Token
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return res.status(401).json({
+        error: 'Akses ditolak. Silakan login dengan akun Google terlebih dahulu untuk menggunakan Chatbot.',
+      });
+    }
+
+    const idToken = authHeader.slice('Bearer '.length).trim();
+    if (!idToken) {
+      return res.status(401).json({
+        error: 'Token autentikasi kosong. Silakan login dengan akun Google.',
+      });
+    }
+
+    let decodedToken: DecodedIdToken;
+    try {
+      decodedToken = await adminAuth.verifyIdToken(idToken);
+    } catch {
+      return res.status(401).json({
+        error: 'Sesi login Google Anda tidak valid atau telah berakhir. Silakan login ulang.',
+      });
+    }
+
+    // 2. Enforce Google Sign-In provider & verified email
+    if (decodedToken.firebase?.sign_in_provider !== 'google.com' || !decodedToken.email_verified) {
+      return res.status(403).json({
+        error: 'Chatbot hanya dapat diakses oleh pengguna yang masuk menggunakan akun Google terverifikasi.',
+      });
+    }
+
     if (!ai) {
       return res.status(500).json({
         error:
@@ -72,6 +184,44 @@ app.post('/api/chat', async (req: Request<{}, {}, ChatRequestBody>, res: Respons
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({
         error: 'Pesan percakapan tidak boleh kosong.',
+      });
+    }
+
+    // Validate message history limits & individual lengths
+    if (messages.length > 24) {
+      return res.status(400).json({
+        error:
+          lang === 'en'
+            ? 'Conversation history is too long. Please start a new chat.'
+            : 'Riwayat percakapan terlalu panjang. Silakan mulai percakapan baru.',
+      });
+    }
+
+    for (const m of messages) {
+      if (
+        !m ||
+        (m.role !== 'user' && m.role !== 'model') ||
+        typeof m.content !== 'string' ||
+        m.content.trim().length === 0 ||
+        m.content.length > 4000
+      ) {
+        return res.status(400).json({
+          error:
+            lang === 'en'
+              ? 'Invalid message format or message exceeds 4000 characters.'
+              : 'Format pesan tidak valid atau melebihi batas 4000 karakter.',
+        });
+      }
+    }
+
+    // 3. Enforce per-user rate limit to protect Gemini API key usage
+    const rateCheck = checkUserRateLimit(decodedToken.uid);
+    if (!rateCheck.allowed) {
+      return res.status(429).json({
+        error:
+          lang === 'en'
+            ? `Usage limit reached to preserve API quota. Please try again in ${Math.ceil((rateCheck.retryAfterSec || 60) / 60)} minute(s).`
+            : `Batas penggunaan sementara tercapai untuk menjaga kuota API bersama. Silakan coba lagi dalam ${Math.ceil((rateCheck.retryAfterSec || 60) / 60)} menit.`,
       });
     }
 
@@ -112,8 +262,9 @@ BATAS STANDAR UNIVERSAL & PEDOMAN ETIKA JAWABAN (WAJIB DIPATUHI):
       systemInstruction += `\n\nKonteks Pembaca Saat Ini: Pembaca sedang membuka dan membaca Bab ${chapterContext.number} (${chapterContext.title}${chapterContext.sanskritName ? ` / ${chapterContext.sanskritName}` : ''}). Jika pertanyaan pembaca terkait langsung dengan bab ini, hubungkan pembahasannya dengan pesan universal dari bab tersebut.`;
     }
 
-    // Convert messages to Gemini contents structure
-    const contents = messages.map((m) => ({
+    // Convert recent messages to Gemini contents structure (truncate if long while preserving conversation)
+    const recentMessages = messages.slice(-20);
+    const contents = recentMessages.map((m) => ({
       role: m.role === 'model' ? 'model' : 'user',
       parts: [{ text: m.content }],
     }));
