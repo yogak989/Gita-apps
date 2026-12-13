@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gita-pujashanti-v2';
+const CACHE_NAME = 'gita-pujashanti-v3';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -36,6 +36,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  if (url.pathname.startsWith('/api/')) return;
 
   // Network-first for Cloudflare Worker API calls, fallback to cache
   if (url.hostname === 'gita-semara-worker.mediasemara.workers.dev') {

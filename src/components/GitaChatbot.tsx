@@ -184,6 +184,13 @@ export const GitaChatbot: React.FC<GitaChatbotProps> = ({
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
+        if (response.status === 405) {
+          throw new Error(
+            currentLang === 'id'
+              ? 'Server API Chatbot tidak tersedia pada hosting statis ini (Error 405). Gunakan server aplikasi Node.js atau muat ulang aplikasi.'
+              : 'Chatbot API server is unavailable on this static host (Error 405). Please run via the Node.js app server or reload the app.'
+          );
+        }
         throw new Error(errorData.error || `Server error (${response.status})`);
       }
 
