@@ -2,7 +2,6 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // Tangani endpoint API Chatbot
     if (url.pathname === "/api/chat") {
       if (request.method === "OPTIONS") {
         return new Response(null, {
@@ -49,38 +48,41 @@ export default {
           ? `Anda adalah asisten tanya jawab Bhagawad Gita yang netral dan informatif. Konteks saat ini: ${body.chapterContext}.`
           : "Anda adalah asisten tanya jawab Bhagawad Gita yang netral dan informatif.";
 
-        const geminiRes = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${env.GEMINI_API_KEY}`,
+        const interactionRes = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/interactions",
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": env.GEMINI_API_KEY,
+            },
             body: JSON.stringify({
-              system_instruction: {
-                parts: [{ text: systemInstruction }],
-              },
-              contents: [
-                {
-                  role: "user",
-                  parts: [{ text: promptText }],
-                },
-              ],
+              model: "gemini-3.5-flash-lite",
+              system_instruction: systemInstruction,
+              input: promptText,
             }),
           }
         );
 
-        const data = await geminiRes.json();
+        const data = await interactionRes.json();
 
-        if (!geminiRes.ok) {
+        if (!interactionRes.ok) {
           return new Response(
             JSON.stringify({
-              error: data?.error?.message || "Gagal menghubungi Gemini API",
+              error: data?.error?.message || "Gagal menghubungi Interactions API",
             }),
-            { status: geminiRes.status, headers: { "Content-Type": "application/json" } }
+            { status: interactionRes.status, headers: { "Content-Type": "application/json" } }
           );
         }
 
+        const outputs = Array.isArray(data?.outputs) ? data.outputs : [];
         const reply =
-          data?.candidates?.[0]?.content?.parts?.[0]?.text ||
+          outputs
+            .map((item) => item?.text || item?.content || "")
+            .filter(Boolean)
+            .join("\n") ||
+          data?.output_text ||
+          data?.text ||
           "Maaf, tidak ada balasan yang dihasilkan.";
 
         return new Response(
@@ -100,7 +102,6 @@ export default {
       }
     }
 
-    // Semua URL selain /api/chat dilayani dari aset statis Vite (dist)
     return env.ASSETS.fetch(request);
   },
 };
