@@ -53,7 +53,7 @@ export default {
         return new Response(null, {
           status: 204,
           headers: {
-            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Origin": "https://gita.semaramedia.web.id",
             "Access-Control-Allow-Methods": "POST, OPTIONS",
             "Access-Control-Allow-Headers": "Content-Type, Authorization",
           },
@@ -92,9 +92,10 @@ export default {
 
         const contextPart = body.chapterContext ? `Konteks: ${body.chapterContext}\n` : "";
         const finalInput =
-          `Anda adalah asisten tanya jawab Bhagawad Gita yang netral, jelas, dan informatif.\n` +
-          contextPart +
-          `Pertanyaan: ${promptText}`;
+  `Anda adalah asisten tanya jawab Bhagawad Gita yang netral, jelas, dan informatif. ` +
+  `Pastikan nama tokoh dan istilah Sanskerta ditulis dengan tepat (misalnya Sri Kresna / Krishna, Arjuna, Kurukshetra, Karma Yoga).\n` +
+  contextPart +
+  `Pertanyaan: ${promptText}`;
 
         const interactionRes = await fetch(
           "https://generativelanguage.googleapis.com/v1beta/interactions",
