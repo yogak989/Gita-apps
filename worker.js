@@ -1,3 +1,43 @@
+function extractReplyText(data) {
+  if (!data || typeof data !== "object") return "";
+
+  if (typeof data.output_text === "string" && data.output_text.trim()) {
+    return data.output_text.trim();
+  }
+  if (typeof data.text === "string" && data.text.trim()) {
+    return data.text.trim();
+  }
+
+  const collected = [];
+  const walk = (node) => {
+    if (!node) return;
+    if (typeof node === "string") {
+      if (node.trim()) collected.push(node.trim());
+      return;
+    }
+    if (Array.isArray(node)) {
+      for (const item of node) walk(item);
+      return;
+    }
+    if (typeof node === "object") {
+      if (typeof node.text === "string" && node.text.trim()) {
+        collected.push(node.text.trim());
+      }
+      if (node.content !== undefined) walk(node.content);
+      if (node.parts !== undefined) walk(node.parts);
+      if (node.outputs !== undefined) walk(node.outputs);
+      if (node.output !== undefined) walk(node.output);
+    }
+  };
+
+  walk(data.outputs);
+  if (collected.length === 0) {
+    walk(data.output);
+  }
+
+  return [...new Set(collected)].join("\n\n").trim();
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -75,15 +115,17 @@ export default {
           );
         }
 
-        const outputs = Array.isArray(data?.outputs) ? data.outputs : [];
-        const reply =
-          outputs
-            .map((item) => item?.text || item?.content || "")
-            .filter(Boolean)
-            .join("\n") ||
-          data?.output_text ||
-          data?.text ||
-          "Maaf, tidak ada balasan yang dihasilkan.";
+        const reply = extractReplyText(data);
+
+        if (!reply) {
+          return new Response(
+            JSON.stringify({
+              error: "Balasan kosong dari model",
+              debugRaw: data,
+            }),
+            { status: 502, headers: { "Content-Type": "application/json" } }
+          );
+        }
 
         return new Response(
           JSON.stringify({
