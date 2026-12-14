@@ -20,7 +20,6 @@ function extractReplyText(data) {
       return;
     }
     if (typeof node === "object") {
-      // Abaikan blok pemikiran internal ("thought")
       if (node.type === "thought") return;
 
       if (typeof node.text === "string" && node.text.trim()) {
@@ -91,9 +90,11 @@ export default {
           );
         }
 
-        const finalInput = body.chapterContext
-          ? `[Konteks: ${body.chapterContext}]\n\nPertanyaan: ${promptText}`
-          : promptText;
+        const contextPart = body.chapterContext ? `Konteks: ${body.chapterContext}\n` : "";
+        const finalInput =
+          `Anda adalah asisten tanya jawab Bhagawad Gita yang netral, jelas, dan informatif.\n` +
+          contextPart +
+          `Pertanyaan: ${promptText}`;
 
         const interactionRes = await fetch(
           "https://generativelanguage.googleapis.com/v1beta/interactions",
@@ -105,8 +106,6 @@ export default {
             },
             body: JSON.stringify({
               model: "gemini-3.5-flash-lite",
-              instructions:
-                "Anda adalah asisten tanya jawab Bhagawad Gita yang netral, jelas, dan informatif.",
               input: finalInput,
             }),
           }
